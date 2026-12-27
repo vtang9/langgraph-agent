@@ -5,6 +5,7 @@
 //process.env.TAVILY_API_KEY = "tvly-...";
 
 import "dotenv/config";
+import { createInterface } from "node:readline/promises";
 import { TavilySearch } from "@langchain/tavily";
 import { MemorySaver } from "@langchain/langgraph";
 import { HumanMessage } from "@langchain/core/messages";
@@ -32,23 +33,40 @@ const agent = createReactAgent({
 
 // 5. Use the Agent
 async function main() {
-  const agentFinalState = await agent.invoke(
-    { messages: [new HumanMessage("what is the current weather in sf")] },
-    { configurable: { thread_id: "42" } },
-  );
+  const rl = createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
+  const threadId = "42";
 
-  console.log(
-    agentFinalState.messages[agentFinalState.messages.length - 1].content,
-  );
+  console.log('Type a message for the agent. Enter "exit" or "quit" to stop.');
 
-  const agentNextState = await agent.invoke(
-    { messages: [new HumanMessage("what about ny")] },
-    { configurable: { thread_id: "42" } },
-  );
+  try {
+    while (true) {
+      const message = (await rl.question("You: ")).trim();
 
-  console.log(
-    agentNextState.messages[agentNextState.messages.length - 1].content,
-  );
+      if (["exit", "quit", "q"].includes(message.toLowerCase())) {
+        break;
+      }
+
+      if (!message) {
+        continue;
+      }
+
+      const state = await agent.invoke(
+        { messages: [new HumanMessage(message)] },
+        { configurable: { thread_id: threadId } },
+      );
+      const content = state.messages[state.messages.length - 1].content;
+
+      console.log(
+        "Agent:",
+        typeof content === "string" ? content : JSON.stringify(content),
+      );
+    }
+  } finally {
+    rl.close();
+  }
 }
 
 main().catch((error) => {

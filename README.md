@@ -2,7 +2,7 @@
 
 A LangGraph ReAct agent combines reasoning with action. ReAct means **Reason + Act**: the model reasons about what to do, may call an external tool, and uses the tool's result to continue toward an answer rather than answering in one pass.
 
-This project is a small LangGraph ReAct agent built in [agent.ts](agent.ts). It uses Google Gemini to reason and Tavily to search for current external information. The example asks for the weather in San Francisco, then asks a follow-up for New York in the same conversation thread.
+This project is a small LangGraph ReAct agent built in [agent.ts](agent.ts). It uses Google Gemini to reason and Tavily to search for current external information. At the terminal, the user can enter messages interactively, and follow-up messages can use the same conversation thread.
 
 ## What is a LangGraph ReAct agent?
 
@@ -45,7 +45,7 @@ The agent follows a loop:
 
 The repeated reason-act-observe cycle is the “ReAct” pattern. LangGraph represents that cycle and the agent's state as a graph, which makes branching and tool calls easier to manage as the agent grows.
 
-The weather example sends two prompts in separate invocations using the same thread ID (`"42"`). The checkpointer preserves conversation state for that thread, so the New York prompt can be treated as a follow-up to the San Francisco prompt.
+Each terminal prompt is sent through a separate invocation using the same thread ID (`"42"`). The checkpointer preserves conversation state for that thread, so a follow-up can refer to earlier messages.
 
 ### Terms for newcomers
 
@@ -277,12 +277,12 @@ The installed LangGraph typings/editor may mark `createReactAgent` as deprecated
 
 The code wraps top-level `await` in `main()` because the project uses a CommonJS package setting and older/simple CommonJS runners do not support top-level `await`.
 
-The first prompt asks about San Francisco weather. The second prompt asks about New York and uses the same `thread_id`, so the agent/checkpointer can associate the follow-up with the prior conversation.
+The terminal prompts the user for a message and invokes the agent once per submitted line. The same `thread_id` is reused, so the agent/checkpointer can associate follow-up messages with earlier conversation messages.
 
 `agent.invoke(...)` returns graph state. The code prints the content of the final message:
 
 ```ts
-agentFinalState.messages[agentFinalState.messages.length - 1].content
+const content = state.messages[state.messages.length - 1].content;
 ```
 
 ## Troubleshooting
@@ -347,6 +347,6 @@ This can resolve an existing peer-dependency disagreement, but it should not rep
 ## Limitations
 
 - `MemorySaver` is in-memory and process-local.
-- The example uses fixed prompts rather than an interactive user prompt.
+- The terminal interface uses a fixed thread ID (`"42"`); separate conversations require different thread IDs or a new agent/checkpointer lifecycle.
 - Results depend on Gemini's and Tavily's current availability, model support, quotas, and account permissions.
 - Weather answers should be treated as model/tool-generated and verified for real-world decisions.
