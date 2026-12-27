@@ -1,0 +1,35 @@
+.env
+
+# Dependencies
+node_modules/
+
+# Generated/build output
+dist/
+build/
+out/
+coverage/
+
+# Compiled/native binaries
+*.exe
+*.dll
+*.so
+*.dylib
+*.o
+*.obj
+*.a
+*.lib
+*.pdb
+*.bin
+*.dat
+*.class
+
+# Archives/packages
+*.jar
+*.war
+*.ear
+*.apk
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
