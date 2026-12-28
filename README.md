@@ -45,7 +45,7 @@ The agent follows a loop:
 
 The repeated reason-act-observe cycle is the “ReAct” pattern. LangGraph represents that cycle and the agent's state as a graph, which makes branching and tool calls easier to manage as the agent grows.
 
-Each terminal prompt is sent through a separate invocation using the same thread ID (`"42"`). The checkpointer preserves conversation state for that thread, so a follow-up can refer to earlier messages.
+Normal terminal prompts are sent through the current thread ID. The checkpointer preserves conversation state for that thread, so a follow-up can refer to earlier messages. Enter `New Thread` to generate a new UUID and start a separate conversation.
 
 ### Terms for newcomers
 
@@ -251,7 +251,7 @@ Model names are account/API-dependent. A 404 usually means the model is unavaila
 const agentCheckpointer = new MemorySaver();
 ```
 
-`MemorySaver` stores graph state in process memory. It is suitable for this local example and is lost when the process exits. Because `thread_id: "42"` is reused, the two invocations share the checkpointer state.
+`MemorySaver` stores graph state in process memory. It is suitable for this local example and is lost when the process exits. Normal prompts reuse the current thread ID, while entering `New Thread` creates a new UUID so subsequent prompts start a separate conversation.
 
 For persistent or multi-process memory, a durable checkpointer or database-backed state implementation would be needed.
 
@@ -277,7 +277,7 @@ The installed LangGraph typings/editor may mark `createReactAgent` as deprecated
 
 The code wraps top-level `await` in `main()` because the project uses a CommonJS package setting and older/simple CommonJS runners do not support top-level `await`.
 
-The terminal prompts the user for a message and invokes the agent once per submitted line. The same `thread_id` is reused, so the agent/checkpointer can associate follow-up messages with earlier conversation messages.
+The terminal prompts the user for a message and invokes the agent once per submitted line. The current `thread_id` is reused for follow-up messages. Enter `New Thread` (case-insensitive) to replace it with a randomly generated UUID.
 
 `agent.invoke(...)` returns graph state. The code prints the content of the final message:
 
@@ -347,6 +347,6 @@ This can resolve an existing peer-dependency disagreement, but it should not rep
 ## Limitations
 
 - `MemorySaver` is in-memory and process-local.
-- The terminal interface uses a fixed thread ID (`"42"`); separate conversations require different thread IDs or a new agent/checkpointer lifecycle.
+- The terminal interface keeps thread IDs in memory for the current process. Restarting the process clears `MemorySaver` state.
 - Results depend on Gemini's and Tavily's current availability, model support, quotas, and account permissions.
 - Weather answers should be treated as model/tool-generated and verified for real-world decisions.

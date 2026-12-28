@@ -37,9 +37,10 @@ async function main() {
     input: process.stdin,
     output: process.stdout,
   });
-  const threadId = "42";
+  let threadId = crypto.randomUUID();
 
-  console.log('Type a message for the agent. Enter "exit" or "quit" to stop.');
+  console.log('Type a message for the agent. Enter "New Thread" to start a new thread, or "exit" or "quit" to stop.');
+  console.log(`Thread: ${threadId}`);
 
   try {
     while (true) {
@@ -47,6 +48,12 @@ async function main() {
 
       if (["exit", "quit", "q"].includes(message.toLowerCase())) {
         break;
+      }
+
+      if (message.toLowerCase() === "new thread") {
+        threadId = crypto.randomUUID();
+        console.log(`New thread started: ${threadId}`);
+        continue;
       }
 
       if (!message) {
